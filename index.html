@@ -53,6 +53,18 @@ main{position:relative;overflow:hidden;margin-top:-2px;background:var(--nuit)}
 .rue li>*{display:grid;grid-row:span 2;grid-template-rows:subgrid;row-gap:0;color:inherit;text-decoration:none;border-radius:18px}
 .toit{display:block;width:100%;max-width:236px;margin:0 auto;align-self:end;overflow:visible;transform-origin:50% 100%;transition:transform .25s}
 a:hover .toit,a:focus-visible .toit{transform:scale(1.04)}
+/* Les portes s'ouvrent et les habitants sortent : à la souris, au clavier, ou quand la maison arrive à l'écran au doigt (classe « ouvert ») */
+.battant{transition:transform .4s cubic-bezier(.5,0,.3,1) .22s}
+.ami{transform:scale(.8);transition:transform .32s ease-in,visibility 0s .3s}
+.dehors{visibility:hidden}
+a:is(:hover,:focus-visible,.ouvert) .battant{transform:skewY(-7deg) scaleX(-.4);transition:transform .42s cubic-bezier(.3,0,.2,1.2)}
+a:is(:hover,:focus-visible,.ouvert) .ami{transform:translate(var(--ou),0);transition:transform .5s cubic-bezier(.3,.7,.3,1.25) var(--quand),visibility 0s var(--quand)}
+a:is(:hover,:focus-visible,.ouvert) .dehors{visibility:visible}
+a:is(:hover,:focus-visible,.ouvert) .dedans{visibility:hidden}
+.ami.g{--ou:-58px;--quand:.28s}.ami.d{--ou:58px;--quand:.46s}
+a:is(:hover,:focus-visible,.ouvert) .saut{animation:saut .9s ease-in-out .3s infinite}
+a:is(:hover,:focus-visible,.ouvert) .d .saut{animation-delay:.68s}
+@keyframes saut{0%,56%,100%{transform:none}6%{transform:scale(1.07,.92)}30%{transform:translateY(-22px) scale(.97,1.04)}50%{transform:scale(1.06,.94)}}
 .bas{position:relative;text-align:center;padding:24px 4px 64px}
 .bas::before{content:"";position:absolute;top:-2px;bottom:0;left:-100vw;width:300vw;border-top:5px solid var(--line);background:#281b59;z-index:-1}
 .nom{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:6px 20px;border:4px solid var(--line);border-radius:16px;background:var(--jaune);box-shadow:inset 0 -5px 0 #d98a12;color:var(--line);font:400 24px/1.1 "Lilita One",Rubik,sans-serif}
@@ -157,6 +169,11 @@ addEventListener("resize",()=>{c=null;demander()});
 calme.addEventListener("change",()=>{c=null;demander()});
 if(matchMedia("(hover:hover)").matches)addEventListener("pointermove",e=>{souris=e.clientX/innerWidth*2-1;demander()},{passive:true});
 for(const t of toits){const l=t.parentNode;for(const ev of["pointerenter","focus"])l.addEventListener(ev,()=>{choisi=t;demander()})}
+/* Au doigt, pas de survol : la porte s'ouvre quand la maison est bien à l'écran. */
+if(matchMedia("(hover:none)").matches){
+ const vue=new IntersectionObserver(l=>{for(const e of l)e.target.parentNode.classList.toggle("ouvert",e.isIntersecting)},{threshold:1,rootMargin:"0px 0px -12% 0px"});
+ for(const t of toits)vue.observe(t);
+}
 image();
 </script>
 </body>

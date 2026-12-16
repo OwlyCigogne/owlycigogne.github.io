@@ -15,20 +15,56 @@ const VOL=pattes("M-60 12L-136 26")+p("M126 -42L206 -22L128 -18z",R)
  +p("M-84 -2Q-30 -34 24 -30Q60 -30 84 -44Q92 -58 108 -58Q132 -58 132 -32Q130 -10 104 -10Q84 -8 62 10Q34 32 -6 30Q-46 28 -84 -2z",W)
  +`<g class="aile">`+p("M34 -14Q20 -84 -50 -134Q-74 -60 -22 -8Q6 8 34 -14z",W)+a("M-50 -134Q-74 -60 -22 -8Q-22 -70 -2 -92Q-22 -116 -50 -134z",N)+`</g>`+oeil(112,-37);
 
-/* Les habitants */
-const tour=`<rect x="13" y="40" width="94" height="90" rx="20" fill="#4fb3ff" ${K}/><circle cx="41" cy="74" r="12" fill="#fff" ${K}/><circle cx="42" cy="76" r="5.5"/><circle cx="79" cy="74" r="12" fill="#fff" ${K}/><circle cx="80" cy="76" r="5.5"/>${p("M48 97q12 12 24 0")}${p("M34 46V10h12v10h8V10h12v10h8V10h12v36z",J)}`;
-const bao=p("M12 102Q8 64 40 53Q50 47 52 38Q60 26 68 38Q70 47 80 53Q112 64 108 102Q107 130 80 130H40Q13 130 12 102z","#fff3d9")+`<path d="M52 41Q49 54 36 60M60 37V54M68 41Q71 54 84 60" fill="none" stroke="${N}" stroke-width="4" stroke-linecap="round"/><circle cx="40" cy="82" r="8"/><circle cx="80" cy="82" r="8"/>${p("M46 96H74Q72 114 60 114T46 96z","#c8281c")}`;
-const habitant=d=>`<g transform="translate(-38 -86) scale(.64)">${d}</g>`;
+/* Les habitants : deux par maison, pieds en 0,0. Ils attendent derrière la porte et sortent quand on s'approche. */
+const cube=(c,d)=>`<rect x="13" y="40" width="94" height="90" rx="20" fill="${c}" ${K}/>${d}`,rond=(x,y)=>`<circle cx="${x}" cy="${y}" r="12" fill="#fff" ${K}/><circle cx="${x+1}" cy="${y+2}" r="5.5"/>`,joues=y=>`<ellipse cx="26" cy="${y}" rx="7" ry="5" fill="${R}" opacity=".5"/><ellipse cx="94" cy="${y}" rx="7" ry="5" fill="${R}" opacity=".5"/>`;
+const tour=cube("#4fb3ff",rond(41,74)+rond(79,74)+p("M48 97q12 12 24 0")+p("M34 46V10h12v10h8V10h12v10h8V10h12v36z",J)+p("M54 46V37q6-8 12 0v9z",N));
+const champi=cube("#ff8fc0",p("M14 45Q16 4 60 4t46 41z",R)+`<g fill="#fff"><circle cx="40" cy="27" r="7"/><circle cx="68" cy="18" r="6"/><circle cx="86" cy="34" r="5"/></g>`+p("M30 79q11-16 22 0M68 79q11-16 22 0")+p("M45 95h30q-2 18-15 18T45 95z","#7a1730")+joues(94));
+const bao=p("M12 102Q8 64 40 53Q50 47 52 38Q60 26 68 38Q70 47 80 53Q112 64 108 102Q107 130 80 130H40Q13 130 12 102z","#fff3d9")+`<path d="M52 41Q49 54 36 60M60 37V54M68 41Q71 54 84 60" fill="none" stroke="${N}" stroke-width="4" stroke-linecap="round"/><circle cx="40" cy="82" r="8"/><circle cx="80" cy="82" r="8"/>${joues(98)}${p("M46 96H74Q72 114 60 114T46 96z","#c8281c")}`;
+const peche=p("M60 46Q30 26 13 64Q4 104 44 128Q60 134 76 128Q116 104 107 64Q90 26 60 46z","#ffa7b5")+p("M60 46Q66 54 62 62")+`<path d="M58 44Q54 30 62 20" fill="none" stroke="#6b3a1e" stroke-width="6" stroke-linecap="round"/>`+p("M61 36Q72 14 98 20Q90 42 61 36z","#6cc466")+p("M57 38Q44 18 22 26Q32 46 57 38z","#6cc466")+`<circle cx="40" cy="82" r="8"/>`+p("M71 84q9-12 18 0")+joues(98)+p("M47 96H73Q71 113 60 113T47 96z","#c8281c");
+const COREE=(()=>{
+const K5=`stroke="${N}" stroke-width="4.500" stroke-linejoin="round" stroke-linecap="round"`;
+const P=(d,f="none",x="")=>`<path d="${d}" fill="${f}" ${K5} ${x}/>`,F=(d,c)=>`<path d="${d}" fill="${c}"/>`;
+const joue=(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="6" ry="4" fill="#ff8e8e"/>`;
+const yeux=(a,b,y,h,r=5.5)=>h==="ok"?P(`M${a-7} ${y+2}q7-10 14 0M${b-7} ${y+2}q7-10 14 0`):[a,b].map(x=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*1.2}" fill="${N}"/><circle cx="${x+2}" cy="${y-2.500}" r="2" fill="#fff"/>`).join("")+(h==="ko"?P(`M${a-7} ${y-9}l10-4M${b+7} ${y-9}l-10-4`):"");
+const bouche=(x,y,h)=>h==="ok"?P(`M${x-8} ${y}H${x+8}Q${x+7} ${y+11} ${x} ${y+11}T${x-8} ${y}z`,"#8d2338"):h==="ko"?P(`M${x-6} ${y+6}q6-7 12 0`):P(`M${x-6} ${y+1}q6 6 12 0`);
+return {
+tigre:h=>P("M108 122Q136 118 128 88Q124 72 134 62","none",'style="stroke-width:16"')+`<path d="M108 122Q136 118 128 88Q124 72 134 62" fill="none" stroke="#f6a23c" stroke-width="8" stroke-linecap="round"/><path d="M123 106l8 4M124 88l8-2" ${K5}/>`
+ +P("M42 88Q28 110 32 134H108Q112 110 98 88z","#f6a23c")+F("M56 96Q70 104 84 96Q90 114 84 131H56Q50 114 56 96z","#fff4e2")+P("M34 106l9 3M33 119l9 1M106 106l-9 3M107 119l-9 1")
+ +P("M44 134Q42 120 54 120T66 134zM74 134Q74 120 86 120T96 134z","#fff4e2")
+ +P("M24 44Q14 22 30 18T50 30zM116 44Q126 22 110 18T90 30z","#f6a23c")+F("M29 36Q24 26 31 24T41 30zM111 36Q116 26 109 24T99 30z","#ffb9b0")
+ +P("M70 24Q122 24 122 64Q122 102 70 102T18 64Q18 24 70 24z","#f6a23c")+F("M70 70Q104 66 102 84Q96 99.500 70 99.500T38 84Q36 66 70 70z","#fff4e2")
+ +P("M20 58l12 3M20 72l11 0M120 58l-12 3M120 72l-11 0M60 42h20M64 50h12")
+ +(h==="ok"?yeux(48,92,62,h):[48,92].map(x=>`<circle cx="${x}" cy="62" r="11" fill="#ffe27a" ${K5}/><circle cx="${x+(h?0:4)}" cy="${h?65:61}" r="5" fill="${N}"/>`).join("")+(h?P("M37 48l12-5M103 48l-12-5"):""))
+ +F("M62 72h16q-1 8-8 8t-8-8z",N)+(h==="ok"?P("M58 84H82Q80 96 70 96T58 84z","#8d2338"):h==="ko"?P("M62 91q8-7 16 0"):P("M56 82q7 8 14 0 7 8 14 0"))
+ +`<g transform="rotate(-9 70 22)"><ellipse cx="70" cy="25" rx="54" ry="7" fill="#43365a" ${K5}/><path d="M55 24L59-1Q70-5 81-1L85 24Q70 29 55 24z" fill="#352749" ${K5}/><path d="M57 17Q70 22 83 17L84 22Q70 27 56 22z" fill="#7d6a90"/></g>`,
+kimbap:h=>P("M50 118v16M78 118v16")+P(h==="ok"?"M20 70L8 52M112 74L130 56":"M20 82L8 94M114 84L128 96")
+ +P("M62 22H86Q122 26 122 72T86 122H62z","#24463f")+P("M96 34Q110 46 112 66","none",'style="stroke:#5d8a7d;stroke-width:4"')
+ +`<ellipse cx="62" cy="72" rx="46" ry="50" fill="#24463f" ${K5}/><ellipse cx="62" cy="72" rx="37" ry="41" fill="#fffdf6"/><g fill="#e6dccb"><ellipse cx="34" cy="58" rx="4" ry="2.300" transform="rotate(-60 34 58)"/><ellipse cx="90" cy="60" rx="4" ry="2.300" transform="rotate(60 90 60)"/><ellipse cx="46" cy="105" rx="4" ry="2.300" transform="rotate(20 46 105)"/><ellipse cx="78" cy="105" rx="4" ry="2.300" transform="rotate(-20 78 105)"/></g>
+ <g ${K5} style="stroke-width:3"><path d="M43 42h14v13H43z" fill="#ffd23f"/><circle cx="65" cy="45" r="7" fill="#5bab5f"/><path d="M73 45h11v11H73z" fill="#ff8b3d"/><path d="M54 55h17v8H54z" fill="#ff9aa8"/></g>`+joue(36,88)+joue(88,88)+yeux(46,78,77,h)+bouche(62,87,h)};
+})();
+/* [taille, milieu, dessin] : d'abord à gauche de la porte, puis à droite */
+const AMIS={chateau:[[.56,60,tour],[.56,60,champi]],pagode:[[.54,60,bao],[.52,60,peche]],hanok:[[.53,70,COREE.tigre("ok")],[.48,68,COREE.kimbap("ok")]]};
+const ami=([t,m,d])=>`<g transform="scale(${t}) translate(${-m} ${m===60?-131:-136})">${d}</g>`;
+/* La porte : la lumière, les habitants, les deux battants, puis les mêmes habitants une fois dehors. c : bord gauche, trou : forme de l'ouverture. */
+function porte(nom,c,trou,battant){
+ const duo=AMIS[nom].map(ami),g=q=>duo.map((d,i)=>`<g class="ami ${i?"d":"g"} ${q}"><g class="saut">${d}</g></g>`).join("");
+ return p(trou,J)+g("dedans")+`<g class="battant" style="transform-origin:${c}px 0">${battant}</g><g transform="scale(-1 1)"><g class="battant" style="transform-origin:${c}px 0">${battant}</g></g>`+p(trou.replace(/z$/,""))+`@@`+g("dehors");
+}
+const poignee=`<circle cx="-10" cy="-50" r="5" fill="${J}" stroke="${N}" stroke-width="4"/>`;
 
 const buisson=(x,t=1)=>`<g transform="translate(${x} 0) scale(${t})">${p("M-30 0Q-40 -24 -18 -28Q-8 -50 10 -36Q34 -36 30 0z","#3f9c78")}</g>`;
 const fenetre=(x,y)=>p(`M${x-7} ${y}V${y-18}Q${x} ${y-28} ${x+7} ${y-18}V${y}z`,J);
 const lanterne=x=>p(`M${x} -134V-122`)+`<rect x="${x-9}" y="-122" width="18" height="22" rx="8" fill="${J}" ${K}/>`;
+/* la lanterne coréenne, rouge et bleue */
+const cheong=x=>p(`M${x} -106V-92`)+p(`M${x-10} -80V-84Q${x-10} -92 ${x} -92T${x+10} -84V-80z`,"#4fb3ff")+p(`M${x-10} -80H${x+10}V-72Q${x+10} -64 ${x} -64T${x-10} -72z`,R);
+/* ce qui est devant la maison passe avant les habitants sortis */
+const sort=(porte,devant)=>porte.replace("@@",devant);
 const fin=d=>`<path d="${d}" fill="none" stroke="${N}" stroke-width="4" stroke-linecap="round" opacity=".3"/>`;
 /* Les maisons : sol en y=0, milieu en x=0. [haut du toit, dessin, silhouette quand elle n'est pas prête] */
 const MAISONS={
- chateau:[264,()=>p("M-84 0V-220H-100V-264H-60V-244H-20V-264H20V-244H60V-264H100V-220H84V0z","#6b55c8")+p("M80 -264V-312")+p("M80 -312L116 -300L80 -288z",R)+fin("M-84 -214H84M-70 -60h16M-66 -40h10M56 -90h16M60 -24h14M-72 -120h12")+fenetre(-40,-166)+fenetre(40,-166)+p("M-44 0V-100Q-44 -144 0 -144T44 -100V0z",J)+habitant(tour)+buisson(-92,.9),"M-84 0V-220H-100V-264H-60V-244H-20V-264H20V-244H60V-264H100V-220H84V0"],
- pagode:[280,()=>p("M-70 0V-140H70V0z","#d9493a")+p("M-104 -134L-60 -190H60L104 -134z","#2f8f86")+p("M-46 -190V-236H46V-190z","#d9493a")+p("M-76 -232L-38 -280H38L76 -232z","#2f8f86")+p("M-44 0V-110H44V0z",J)+habitant(bao)+fin("M-78 -146H78M-54 -242H54")+lanterne(-88)+lanterne(88)+fenetre(0,-200)+buisson(88,.8),"M-70 0V-134H-104L-60 -190H-46V-232H-76L-38 -280H38L76 -232H46V-190H60L104 -134H70V0"],
- hanok:[150,c=>p("M-78 0V-92H78V0z",c||W)+p("M-112 -100Q-80 -108 -62 -150H62Q80 -108 112 -100Q60 -84 0 -84T-112 -100z","#3f6f8f")+p("M-24 0V-64H24V0z",J),"M-78 0V-88L-112 -100Q-80 -108 -62 -150H62Q80 -108 112 -100L78 -88V0"],
+ chateau:[264,()=>p("M-84 0V-220H-100V-264H-60V-244H-20V-264H20V-244H60V-264H100V-220H84V0z","#6b55c8")+p("M80 -264V-312")+p("M80 -312L116 -300L80 -288z",R)+fin("M-84 -214H84M-70 -60h16M-66 -40h10M56 -90h16M60 -24h14M-72 -120h12")+fenetre(-40,-166)+fenetre(40,-166)+sort(porte("chateau",-44,"M-44 0V-100Q-44 -144 0 -144T44 -100V0z",p("M0 0H-44V-100Q-44 -144 0 -144z","#b5673f")+fin("M-22 -6V-132")+p("M-42 -34H-24M-42 -98H-24")+poignee),buisson(-92,.9)),"M-84 0V-220H-100V-264H-60V-244H-20V-264H20V-244H60V-264H100V-220H84V0"],
+ pagode:[280,()=>p("M-70 0V-140H70V0z","#d9493a")+p("M-104 -134L-60 -190H60L104 -134z","#2f8f86")+p("M-46 -190V-236H46V-190z","#d9493a")+p("M-76 -232L-38 -280H38L76 -232z","#2f8f86")+sort(porte("pagode",-44,"M-44 0V-110H44V0z",p("M0 0H-44V-110H0z","#8e2430")+`<g fill="${J}">${[-92,-74,-30,-12].map(y=>`<circle cx="-33" cy="${y}" r="3.5"/><circle cx="-19" cy="${y}" r="3.5"/>`).join("")}</g>`+poignee)+fin("M-78 -146H78M-54 -242H54")+lanterne(-88)+lanterne(88)+fenetre(0,-200),buisson(88,.8)),"M-70 0V-134H-104L-60 -190H-46V-232H-76L-38 -280H38L76 -232H46V-190H60L104 -134H70V0"],
+ hanok:[190,c=>p("M-92 0V-112H92V0z",c||W)+p("M-92 -112V0M-60 -112V0M60 -112V0M92 -112V0")+p("M-98 0V-112H-86V0zM86 0V-112H98V0z","#c8452f")+p("M-114 -122Q-82 -132 -62 -184H62Q82 -132 114 -122Q60 -104 0 -104T-114 -122z","#3f6f8f")+p("M-70 -188H70V-176H-70z","#5b8fae")+fin("M-34 -170Q-40 -138 -52 -116M0 -170V-112M34 -170Q40 -138 52 -116")+sort(porte("hanok",-44,"M-44 0V-92H44V0z",p("M0 0H-44V-92H0z","#b5673f")+`<path d="M-37 -30V-84H-7V-30z" fill="${W}" stroke="${N}" stroke-width="4"/><path d="M-27 -30V-84M-17 -30V-84M-37 -66H-7M-37 -48H-7" stroke="${N}" stroke-width="3"/>`)+cheong(-75)+cheong(75),""),"M-92 0V-112L-114 -122Q-82 -132 -62 -184H62Q82 -132 114 -122L92 -112V0"],
  cube:[116,c=>`<rect x="-54" y="-116" width="108" height="116" rx="20" fill="${c||"#ff8fc0"}" ${K}/><rect x="-34" y="-96" width="68" height="50" rx="8" fill="${N}"/>`,"M-54 0V-96Q-54 -116 -34 -116H34Q54 -116 54 -96V0"],
  maison:[200,c=>p("M-76 0V-112H76V0z",W)+p("M-104 -106L-50 -200H50L104 -106z",c||R)+p("M-24 0V-76H24V0z",J),"M-76 0V-106H-104L-50 -200H50L104 -106H76V0"],
 };
