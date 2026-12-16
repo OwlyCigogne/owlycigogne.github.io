@@ -43,22 +43,26 @@ h1,h2,p,ul{margin:0;padding:0}
 
 /* Le village */
 main{position:relative;overflow:hidden;margin-top:-2px;background:var(--nuit)}
-@media(max-width:980px){.rue{grid-template-columns:repeat(2,minmax(0,1fr))!important}.rue li:nth-child(n+3){margin-top:26px}}
+@media(max-width:980px){.rue{grid-template-columns:repeat(2,minmax(0,1fr))!important}.rue li:nth-child(n+3){margin-top:56px}.rue::after{display:block!important}}
 .village{position:relative;max-width:1120px;margin:0 auto;padding:150px 24px 0;min-height:86vh;min-height:86svh;display:flex;flex-direction:column;justify-content:flex-end}
-.rue{isolation:isolate;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));column-gap:28px}
+.rue::before,.rue::after{content:"";position:absolute;grid-column:1/-1;grid-row:1/2;bottom:0;left:50%;width:max(100vw,1300px);aspect-ratio:1600/260;translate:-50%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 260'%3E%3Cpath fill='%233e2d7c' d='M0 120Q200 30 430 90T850 70T1260 60T1600 110V260H0z'/%3E%3Cpath fill='%2349368c' d='M226 200Q223 120 250 120T274 200z'/%3E%3Cpath fill='%2349368c' d='M288 205Q286 149 305 149T322 205z'/%3E%3Cpath fill='%2349368c' d='M540 190Q538 124 560 124T580 190z'/%3E%3Cpath fill='%2349368c' d='M772 190Q769 98 800 98T828 190z'/%3E%3Cpath fill='%2349368c' d='M842 195Q840 135 860 135T878 195z'/%3E%3Cpath fill='%2349368c' d='M1098 185Q1095 111 1120 111T1142 185z'/%3E%3Cpath fill='%2349368c' d='M1312 200Q1310 140 1330 140T1348 200z'/%3E%3Cpath fill='%2349368c' d='M1359 200Q1355 112 1385 112T1411 200z'/%3E%3Cpath fill='%2349368c' d='M0 200Q260 150 560 185T1100 175T1600 195V260H0z'/%3E%3C/svg%3E") 50% 100%/100% 100%;z-index:-2}
+.rue::after{grid-row:3/4;display:none}
+.lune{position:absolute;right:15%;top:104px;width:92px;height:92px;border-radius:50%;background:#ffe9b0;box-shadow:0 0 0 34px #49368c,0 0 0 78px #3e2d7c;will-change:transform}
+.rue{position:relative;isolation:isolate;grid-template-rows:auto auto auto auto;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));column-gap:10px}
 .rue li{display:grid;grid-row:span 2;grid-template-rows:subgrid;row-gap:0}
 .rue li>*{display:grid;grid-row:span 2;grid-template-rows:subgrid;row-gap:0;color:inherit;text-decoration:none;border-radius:18px}
-.toit{display:block;width:100%;max-width:220px;margin:0 auto;align-self:end;overflow:visible;transform-origin:50% 100%;transition:transform .25s}
+.toit{display:block;width:100%;max-width:236px;margin:0 auto;align-self:end;overflow:visible;transform-origin:50% 100%;transition:transform .25s}
 a:hover .toit,a:focus-visible .toit{transform:scale(1.04)}
 .bas{position:relative;text-align:center;padding:24px 4px 64px}
 .bas::before{content:"";position:absolute;top:-2px;bottom:0;left:-100vw;width:300vw;border-top:5px solid var(--line);background:#281b59;z-index:-1}
-.nom{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:6px 20px;border:4px solid var(--line);border-radius:16px;background:var(--jaune);color:var(--line);font:400 24px/1.1 "Lilita One",Rubik,sans-serif}
+.nom{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:6px 20px;border:4px solid var(--line);border-radius:16px;background:var(--jaune);box-shadow:inset 0 -5px 0 #d98a12;color:var(--line);font:400 24px/1.1 "Lilita One",Rubik,sans-serif}
 .nom svg{width:18px;flex:none;transition:transform .25s}
 a:hover .nom svg,a:focus-visible .nom svg{transform:translateX(4px)}
-.bientot .nom{min-height:0;padding:6px 8px 0;background:none;border-color:transparent;color:#cdbff5}
+.bientot .nom{min-height:0;padding:6px 8px 0;background:none;border-color:transparent;box-shadow:none;color:#cdbff5}
 .phrase{display:block;margin-top:8px;font-size:17px}
 .bientot .phrase{color:#cdbff5}
-.tot{display:block;font-size:15px;color:#cdbff5}
+.tot{position:absolute;left:50%;top:-64px;translate:-50%;rotate:-4deg;padding:3px 12px 4px 26px;background:var(--creme);color:var(--line);border:4px solid var(--line);border-radius:15px 8px 8px 15px;font:400 17px/1.2 "Lilita One",Rubik,sans-serif}
+.tot::before{content:"";position:absolute;left:9px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--line)}
 a:focus-visible{outline:4px solid var(--creme);outline-offset:6px}
 footer{background:#281b59;text-align:center;padding:0 20px 34px;font-size:15px;color:#cdbff5}
 
@@ -78,7 +82,8 @@ footer{background:#281b59;text-align:center;padding:0 20px 34px;font-size:15px;c
  .loin,.moyen{height:34%}
  .village{padding:140px 16px 0}
  .rue{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}
- .rue li:nth-child(n+3){margin-top:26px}
+ .lune{width:58px;height:58px;right:12%;top:66px;box-shadow:0 0 0 22px #49368c,0 0 0 50px #3e2d7c}
+ .tot{top:-50px;font-size:15px}
  .toit{max-width:150px}
  .nom{font-size:20px;gap:6px}a .nom{padding:6px 13px}
  .phrase{font-size:16px}
@@ -96,7 +101,7 @@ footer{background:#281b59;text-align:center;padding:0 20px 34px;font-size:15px;c
  <svg class="plan pres" viewBox="0 0 1600 160" preserveAspectRatio="none" aria-hidden="true"><path fill="#33246b" d="M0 70Q380 0 800 50T1600 30V160H0z"/></svg>
  <a class="descendre" href="#applications"><span class="cache">Voir les applications</span><svg viewBox="0 0 30 18" aria-hidden="true"><path d="M3 3L15 15L27 3" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
 </header>
-<main id="applications"><svg class="etoiles" aria-hidden="true"><circle cx="8%" cy="16%" r="2"/><circle cx="23%" cy="7%" r="2.5"/><circle cx="41%" cy="19%" r="2"/><circle cx="58%" cy="9%" r="2"/><circle cx="71%" cy="24%" r="2.5"/><circle cx="84%" cy="12%" r="2"/><circle cx="95%" cy="27%" r="2"/></svg><div class="village">
+<main id="applications"><svg class="etoiles" aria-hidden="true"><circle cx="8%" cy="16%" r="2"/><circle cx="23%" cy="7%" r="2.5"/><circle cx="41%" cy="19%" r="2"/><circle cx="58%" cy="9%" r="2"/><circle cx="71%" cy="24%" r="2.5"/><circle cx="84%" cy="12%" r="2"/><circle cx="95%" cy="27%" r="2"/></svg><div class="lune" data-r=".3" data-m="12"></div><div class="village">
  <h2 class="cache">Les applications</h2>
  <ul class="rue" id="rue"></ul>
  <noscript><p><a href="https://owlycigogne.github.io/lettrix/">Lettrix, le jeu de lettres entre amis</a></p><p><a href="https://owlycigogne.github.io/nihao/">Nihao, apprendre le mandarin</a></p></noscript>
@@ -119,7 +124,7 @@ for(const app of APPLICATIONS){
 }
 
 /* La parallaxe et la cigogne : tout glisse doucement vers sa cible, puis la boucle s'arrête. */
-const plans=[...document.querySelectorAll("[data-v]")],oiseau=$("#cigogne"),toits=[...document.querySelectorAll("a .toit")];
+const plans=[...document.querySelectorAll("[data-v],[data-r]")],oiseau=$("#cigogne"),toits=[...document.querySelectorAll("a .toit")];
 let choisi=null,souris=0,x=0,m=0,c=null,enRoute=false;
 const borne=(v,a,b)=>Math.min(b,Math.max(a,v));
 function cible(){
@@ -142,7 +147,8 @@ function image(){
  const sens=dx<-30&&t.toit?-1:1;
  oiseau.style.transform=`translate(${c.x}px,${c.y}px) scale(${c.e*sens},${c.e})`;
  const s=calme.matches?0:borne(scrollY,0,innerHeight*1.2);
- for(const q of plans)q.style.transform=`translate3d(${(-x*(q.dataset.m||0)).toFixed(2)}px,${(s*q.dataset.v).toFixed(1)}px,0)`;
+ const haut=calme.matches?0:borne($("#applications").getBoundingClientRect().top,0,innerHeight);
+ for(const q of plans)q.style.transform=`translate3d(${(-x*(q.dataset.m||0)).toFixed(2)}px,${(q.dataset.r?haut*q.dataset.r:s*q.dataset.v).toFixed(1)}px,0)`;
  if(d>=1||Math.abs(souris-x)>.004&&!calme.matches)demander();
 }
 function demander(){if(!enRoute){enRoute=true;requestAnimationFrame(image)}}
