@@ -1,4 +1,5 @@
 /* LA LISTE DES APPLICATIONS : c'est le seul endroit à modifier pour en ajouter une.
+   Après un changement ici ou dans dessins.js : augmenter le numéro « ?v= » à la fin de index.html, sinon les visiteurs gardent l’ancienne version quelques minutes.
 
    nom      le nom affiché
    phrase   une phrase courte
