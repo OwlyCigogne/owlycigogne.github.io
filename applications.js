@@ -8,7 +8,7 @@
 const APPLICATIONS = [
   { nom: "Lettrix", phrase: "Le jeu de lettres entre amis", adresse: "https://owlycigogne.github.io/lettrix/", maison: "chateau" },
   { nom: "Nihao", phrase: "Apprendre le mandarin", adresse: "https://owlycigogne.github.io/nihao/", maison: "pagode" },
-  { nom: "Coréen", phrase: "Apprendre le coréen", adresse: "", maison: "hanok" },
+  { nom: "Annyeong", phrase: "Apprendre le coréen", adresse: "https://owlycigogne.github.io/annyeong/", maison: "hanok" },
   // Caché pour le moment : enlever les deux barres au début de la ligne pour le remontrer.
   // { nom: "Cube de poche", phrase: "Un petit compagnon", adresse: "", maison: "cube" },
 ];
