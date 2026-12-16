@@ -29,27 +29,29 @@ h1,h2,p,ul{margin:0;padding:0}
 .cache{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* Le ciel */
-.ciel{position:relative;height:100vh;height:100svh;min-height:520px;overflow:clip;background:linear-gradient(#4b2f86 46%,#8a3f8f 46% 66%,#d9667a 66%)}
+.ciel{position:relative;height:100vh;height:100svh;min-height:520px;overflow:clip;background:#4b2f86}
 .plan{position:absolute;left:-4%;width:108%;bottom:0;display:block;will-change:transform}
-.soleil{position:absolute;width:min(40svh,56vw);aspect-ratio:1;border-radius:50%;background:var(--jaune);left:70%;top:24%;margin-left:calc(min(40svh,56vw)/-2);will-change:transform}
+.soleil{--d:min(40svh,56vw);position:absolute;width:var(--d);box-shadow:0 0 0 calc(var(--d)*.2) #e8786f,0 0 0 calc(var(--d)*.48) #c05a80,0 0 0 calc(var(--d)*.86) #8a3f8f,0 0 0 calc(var(--d)*1.36) #67388b;aspect-ratio:1;border-radius:50%;background:var(--jaune);left:70%;top:24%;margin-left:calc(var(--d)/-2);will-change:transform}
 .loin{height:44%}.moyen{height:40%}.pres{height:17%;bottom:-2px}
 .titre{position:absolute;left:max(6vw,calc(50vw - 560px));top:27%;width:min(38vw,470px);will-change:transform}
 .titre svg{display:block;width:100%;overflow:visible}
-.titre p{font-size:clamp(18px,1.7vw,23px);margin:10px 0 0 4%}
+.titre p{position:relative;display:inline-block;margin:6px 0 0 5%;padding:7px 18px 8px 38px;background:var(--creme);color:var(--line);border:4px solid var(--line);border-radius:22px 10px 10px 22px;font:400 clamp(19px,1.8vw,25px)/1.2 "Lilita One",Rubik,sans-serif;letter-spacing:.4px;rotate:-3deg}
+.titre p::before{content:"";position:absolute;left:13px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--line)}
+.lampes{fill:var(--jaune)}.etoiles{position:absolute;inset:0;width:100%;height:100%;fill:var(--creme);opacity:.55}
 .descendre{position:absolute;left:50%;bottom:20px;width:52px;height:52px;margin-left:-26px;border-radius:50%;display:grid;place-items:center;color:var(--creme)}
 .descendre svg{width:30px}
 
 /* Le village */
 main{position:relative;overflow:hidden;margin-top:-2px;background:var(--nuit)}
 @media(max-width:980px){.rue{grid-template-columns:repeat(2,minmax(0,1fr))!important}.rue li:nth-child(n+3){margin-top:26px}}
-.village{max-width:1120px;margin:0 auto;padding:150px 24px 20px;min-height:86vh;min-height:86svh;display:flex;flex-direction:column;justify-content:center}
-.rue{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));column-gap:28px}
+.village{position:relative;max-width:1120px;margin:0 auto;padding:150px 24px 0;min-height:86vh;min-height:86svh;display:flex;flex-direction:column;justify-content:flex-end}
+.rue{isolation:isolate;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));column-gap:28px}
 .rue li{display:grid;grid-row:span 2;grid-template-rows:subgrid;row-gap:0}
 .rue li>*{display:grid;grid-row:span 2;grid-template-rows:subgrid;row-gap:0;color:inherit;text-decoration:none;border-radius:18px}
 .toit{display:block;width:100%;max-width:220px;margin:0 auto;align-self:end;overflow:visible;transform-origin:50% 100%;transition:transform .25s}
 a:hover .toit,a:focus-visible .toit{transform:scale(1.04)}
 .bas{position:relative;text-align:center;padding:24px 4px 64px}
-.bas::before{content:"";position:absolute;top:-2px;left:-100vw;width:300vw;height:5px;background:var(--line)}
+.bas::before{content:"";position:absolute;top:-2px;bottom:0;left:-100vw;width:300vw;border-top:5px solid var(--line);background:#281b59;z-index:-1}
 .nom{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:6px 20px;border:4px solid var(--line);border-radius:16px;background:var(--jaune);color:var(--line);font:400 24px/1.1 "Lilita One",Rubik,sans-serif}
 .nom svg{width:18px;flex:none;transition:transform .25s}
 a:hover .nom svg,a:focus-visible .nom svg{transform:translateX(4px)}
@@ -58,7 +60,7 @@ a:hover .nom svg,a:focus-visible .nom svg{transform:translateX(4px)}
 .bientot .phrase{color:#cdbff5}
 .tot{display:block;font-size:15px;color:#cdbff5}
 a:focus-visible{outline:4px solid var(--creme);outline-offset:6px}
-footer{text-align:center;padding:0 20px 34px;font-size:15px;color:#cdbff5}
+footer{background:#281b59;text-align:center;padding:0 20px 34px;font-size:15px;color:#cdbff5}
 
 /* La cigogne */
 .vol-libre{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3}
@@ -70,12 +72,11 @@ footer{text-align:center;padding:0 20px 34px;font-size:15px;color:#cdbff5}
 @keyframes bat{to{transform:scaleY(-.55)}}
 
 @media(max-width:760px){
- .ciel{background:linear-gradient(#4b2f86 52%,#8a3f8f 52% 70%,#d9667a 70%)}
  .titre{left:50%;top:9%;width:min(78vw,360px);margin-left:calc(min(78vw,360px)/-2);text-align:center}
- .titre p{margin-left:0}
+ .titre p{margin:4px 0 0}
  .soleil{left:50%;top:38%}
  .loin,.moyen{height:34%}
- .village{padding:140px 16px 24px}
+ .village{padding:140px 16px 0}
  .rue{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}
  .rue li:nth-child(n+3){margin-top:26px}
  .toit{max-width:150px}
@@ -90,12 +91,12 @@ footer{text-align:center;padding:0 20px 34px;font-size:15px;color:#cdbff5}
 <header class="ciel">
  <div class="soleil" data-v=".42" data-m="10"></div>
  <svg class="plan loin" data-v=".3" data-m="16" viewBox="0 0 1600 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#a8487f" d="M0 210Q220 90 470 180T900 150T1290 120T1600 190V700H0z"/></svg>
- <svg class="plan moyen" data-v=".15" data-m="28" viewBox="0 0 1600 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#6a3688" d="M0 290Q260 200 560 262T1080 250T1600 240V700H0zM668 290V140H656V108H680V122H700V108H720V122H740V108H764V140H752V290zM908 290V216H888L912 182H920V156H904L924 126H956L976 156H960V182H968L992 216H972V290zM300 290V170L334 110 368 170V290zM1260 290V190H1244L1276 140H1330L1362 190H1346V290z"/></svg>
+ <svg class="plan moyen" data-v=".15" data-m="28" viewBox="0 0 1600 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#6a3688" d="M0 290Q260 200 560 262T1080 250T1600 240V700H0zM668 290V140H656V108H680V122H700V108H720V122H740V108H764V140H752V290zM908 290V216H888L912 182H920V156H904L924 126H956L976 156H960V182H968L992 216H972V290zM300 290V170L334 110 368 170V290zM1260 290V190H1244L1276 140H1330L1362 190H1346V290z"/><path class="lampes" d="M702 196a8 8 0 0 1 16 0v18h-16zM934 236h12v16h-12zM327 198a7 7 0 0 1 14 0v16h-14zM1296 212h14v16h-14z"/></svg>
  <div class="titre" data-v=".3"><h1 aria-label="Cigogne"><span id="logo" aria-hidden="true"></span></h1><p lang="en">Special delivery</p></div>
  <svg class="plan pres" viewBox="0 0 1600 160" preserveAspectRatio="none" aria-hidden="true"><path fill="#33246b" d="M0 70Q380 0 800 50T1600 30V160H0z"/></svg>
  <a class="descendre" href="#applications"><span class="cache">Voir les applications</span><svg viewBox="0 0 30 18" aria-hidden="true"><path d="M3 3L15 15L27 3" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
 </header>
-<main id="applications"><div class="village">
+<main id="applications"><svg class="etoiles" aria-hidden="true"><circle cx="8%" cy="16%" r="2"/><circle cx="23%" cy="7%" r="2.5"/><circle cx="41%" cy="19%" r="2"/><circle cx="58%" cy="9%" r="2"/><circle cx="71%" cy="24%" r="2.5"/><circle cx="84%" cy="12%" r="2"/><circle cx="95%" cy="27%" r="2"/></svg><div class="village">
  <h2 class="cache">Les applications</h2>
  <ul class="rue" id="rue"></ul>
  <noscript><p><a href="https://owlycigogne.github.io/lettrix/">Lettrix, le jeu de lettres entre amis</a></p><p><a href="https://owlycigogne.github.io/nihao/">Nihao, apprendre le mandarin</a></p></noscript>
