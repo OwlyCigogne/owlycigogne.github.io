@@ -1,0 +1,13 @@
+/* LA LISTE DES APPLICATIONS : c'est le seul endroit à modifier pour en ajouter une.
+
+   nom      le nom affiché
+   phrase   une phrase courte
+   adresse  le lien ; laisser "" tant que l'application n'est pas en ligne : elle s'affiche « Bientôt »
+   maison   le dessin : "chateau", "pagode", "hanok", "cube" ou "maison" (une maison simple, avec « couleur » au choix)
+*/
+const APPLICATIONS = [
+  { nom: "Lettrix", phrase: "Le jeu de lettres entre amis", adresse: "https://owlycigogne.github.io/lettrix/", maison: "chateau" },
+  { nom: "Nihao", phrase: "Apprendre le mandarin", adresse: "https://owlycigogne.github.io/nihao/", maison: "pagode" },
+  { nom: "Coréen", phrase: "Apprendre le coréen", adresse: "", maison: "hanok" },
+  { nom: "Cube de poche", phrase: "Un petit compagnon", adresse: "", maison: "cube" },
+];

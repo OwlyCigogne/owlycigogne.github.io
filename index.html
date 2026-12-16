@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cigogne, mes applications faites maison</title>
+<meta name="description" content="Toutes les applications faites maison par OwlyCigogne : Lettrix, le jeu de lettres entre amis, et Nihao, pour apprendre le mandarin.">
+<meta name="theme-color" content="#4b2f86">
+<link rel="icon" href="icone-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Cigogne">
+<meta property="og:description" content="Mes applications faites maison.">
+<meta property="og:url" content="https://owlycigogne.github.io/">
+<meta property="og:image" content="https://owlycigogne.github.io/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="polices/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Lilita One";src:url(polices/lilita-one.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Rubik;src:url(polices/rubik.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{color-scheme:dark;--line:#140c30;--nuit:#33246b;--creme:#fff6df;--jaune:#ffb92e}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--nuit);scroll-behavior:smooth}
+body{margin:0;position:relative;color:var(--creme);font:18px/1.45 Rubik,system-ui,sans-serif}
+h1,h2,p,ul{margin:0;padding:0}
+.cache{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Le ciel */
+.ciel{position:relative;height:100vh;height:100svh;min-height:520px;overflow:clip;background:linear-gradient(#4b2f86 46%,#8a3f8f 46% 66%,#d9667a 66%)}
+.plan{position:absolute;left:-4%;width:108%;bottom:0;display:block;will-change:transform}
+.soleil{position:absolute;width:min(40svh,56vw);aspect-ratio:1;border-radius:50%;background:var(--jaune);left:70%;top:24%;margin-left:calc(min(40svh,56vw)/-2);will-change:transform}
+.loin{height:44%}.moyen{height:40%}.pres{height:17%;bottom:-2px}
+.titre{position:absolute;left:max(6vw,calc(50vw - 560px));top:27%;width:min(38vw,470px);will-change:transform}
+.titre svg{display:block;width:100%;overflow:visible}
+.titre p{font-size:clamp(18px,1.7vw,23px);margin:10px 0 0 4%}
+.descendre{position:absolute;left:50%;bottom:20px;width:52px;height:52px;margin-left:-26px;border-radius:50%;display:grid;place-items:center;color:var(--creme)}
+.descendre svg{width:30px}
+
+/* Le village */
+main{overflow:hidden}
+.village{max-width:1120px;margin:0 auto;padding:150px 24px 20px;min-height:86vh;min-height:86svh;display:flex;flex-direction:column;justify-content:center}
+.rue{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));column-gap:28px}
+.rue li{display:grid;grid-row:span 2;grid-template-rows:subgrid;row-gap:0}
+.rue li>*{display:grid;grid-row:span 2;grid-template-rows:subgrid;row-gap:0;color:inherit;text-decoration:none;border-radius:18px}
+.toit{display:block;width:100%;max-width:220px;margin:0 auto;align-self:end;overflow:visible;transform-origin:50% 100%;transition:transform .25s}
+a:hover .toit,a:focus-visible .toit{transform:scale(1.04)}
+.bas{position:relative;text-align:center;padding:24px 4px 64px}
+.bas::before{content:"";position:absolute;top:-2px;left:-100vw;width:300vw;height:5px;background:var(--line)}
+.nom{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:6px 20px;border:4px solid var(--line);border-radius:16px;background:var(--jaune);color:var(--line);font:400 24px/1.1 "Lilita One",Rubik,sans-serif}
+.nom svg{width:18px;flex:none;transition:transform .25s}
+a:hover .nom svg,a:focus-visible .nom svg{transform:translateX(4px)}
+.bientot .nom{min-height:0;padding:6px 8px 0;background:none;border-color:transparent;color:#cdbff5}
+.phrase{display:block;margin-top:8px;font-size:17px}
+.bientot .phrase{color:#cdbff5}
+.tot{display:block;font-size:15px;color:#cdbff5}
+a:focus-visible{outline:4px solid var(--creme);outline-offset:6px}
+footer{text-align:center;padding:0 20px 34px;font-size:15px;color:#cdbff5}
+
+/* La cigogne */
+.vol-libre{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3}
+#cigogne{position:absolute;left:0;top:0;width:0;height:0;z-index:3;pointer-events:none;will-change:transform}
+#cigogne svg{position:absolute;left:0;top:0;width:100px;height:100px;overflow:visible}
+#cigogne.pose .vol,#cigogne:not(.pose) .debout{display:none}
+.aile{transform-origin:0 -10px}
+.bat .aile{animation:bat .34s ease-in-out infinite alternate}
+@keyframes bat{to{transform:scaleY(-.55)}}
+
+@media(max-width:760px){
+ .ciel{background:linear-gradient(#4b2f86 52%,#8a3f8f 52% 70%,#d9667a 70%)}
+ .titre{left:50%;top:9%;width:min(78vw,360px);margin-left:calc(min(78vw,360px)/-2);text-align:center}
+ .titre p{margin-left:0}
+ .soleil{left:50%;top:38%}
+ .loin,.moyen{height:34%}
+ .village{padding:140px 16px 24px}
+ .rue{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}
+ .rue li:nth-child(n+3){margin-top:26px}
+ .toit{max-width:150px}
+ .nom{font-size:20px;gap:6px}a .nom{padding:6px 13px}
+ .phrase{font-size:16px}
+ .bas{padding-bottom:44px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="ciel">
+ <div class="soleil" data-v=".42" data-m="10"></div>
+ <svg class="plan loin" data-v=".3" data-m="16" viewBox="0 0 1600 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#a8487f" d="M0 210Q220 90 470 180T900 150T1290 120T1600 190V700H0z"/></svg>
+ <svg class="plan moyen" data-v=".15" data-m="28" viewBox="0 0 1600 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#6a3688" d="M0 290Q260 200 560 262T1080 250T1600 240V700H0zM668 290V140H656V108H680V122H700V108H720V122H740V108H764V140H752V290zM908 290V216H888L912 182H920V156H904L924 126H956L976 156H960V182H968L992 216H972V290zM300 290V170L334 110 368 170V290zM1260 290V190H1244L1276 140H1330L1362 190H1346V290z"/></svg>
+ <div class="titre" data-v=".3"><h1 aria-label="Cigogne"><span id="logo" aria-hidden="true"></span></h1><p>Mes applications faites maison</p></div>
+ <svg class="plan pres" viewBox="0 0 1600 160" preserveAspectRatio="none" aria-hidden="true"><path fill="#33246b" d="M0 70Q380 0 800 50T1600 30V160H0z"/></svg>
+ <a class="descendre" href="#applications"><span class="cache">Voir les applications</span><svg viewBox="0 0 30 18" aria-hidden="true"><path d="M3 3L15 15L27 3" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+</header>
+<main id="applications"><div class="village">
+ <h2 class="cache">Les applications</h2>
+ <ul class="rue" id="rue"></ul>
+ <noscript><p><a href="https://owlycigogne.github.io/lettrix/">Lettrix, le jeu de lettres entre amis</a></p><p><a href="https://owlycigogne.github.io/nihao/">Nihao, apprendre le mandarin</a></p></noscript>
+</div></main>
+<footer>Fait maison par OwlyCigogne</footer>
+<div class="vol-libre" aria-hidden="true"><div id="cigogne"></div></div>
+<script src="applications.js"></script>
+<script src="dessins.js"></script>
+<script>
+const $=s=>document.querySelector(s),calme=matchMedia("(prefers-reduced-motion:reduce)");
+$("#logo").innerHTML=logo();
+$("#cigogne").innerHTML=`<svg class="vol" viewBox="0 0 100 100">${BALUCHON}${VOL}</svg><svg class="debout" viewBox="0 0 100 100">${DEBOUT}</svg>`;
+const fleche=`<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9H15M9 3L15 9L9 15" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+for(const app of APPLICATIONS){
+ const li=document.createElement("li"),b=document.createElement(app.adresse?"a":"div");
+ if(app.adresse)b.href=app.adresse;else li.className="bientot";
+ b.innerHTML=maison(app)+`<span class="bas"><span class="nom"><span></span>${app.adresse?fleche:""}</span> <span class="phrase"></span>${app.adresse?"":` <span class="tot">Bientôt</span>`}</span>`;
+ b.querySelector(".nom span").textContent=app.nom;b.querySelector(".phrase").textContent=app.phrase;
+ li.append(b);$("#rue").append(li);
+}
+
+/* La parallaxe et la cigogne : tout glisse doucement vers sa cible, puis la boucle s'arrête. */
+const plans=[...document.querySelectorAll("[data-v]")],oiseau=$("#cigogne"),toits=[...document.querySelectorAll("a .toit")];
+let choisi=null,souris=0,x=0,m=0,c=null,enRoute=false;
+const borne=(v,a,b)=>Math.min(b,Math.max(a,v));
+function cible(){
+ const L=document.documentElement.clientWidth,H=$(".ciel").offsetHeight,s=scrollY,petit=L<=760,village=$(".village").getBoundingClientRect().top;
+ if(!calme.matches&&toits.length&&village<innerHeight*.45){
+  const t=choisi||toits[0],r=t.getBoundingClientRect();
+  return {x:r.left+r.width/2,y:r.bottom+s-parseFloat(getComputedStyle(t).height),e:petit?.4:.5,toit:true};
+ }
+ const e=petit?Math.min(.78,L/480):borne(L/1280,.75,1.35),g=calme.matches?0:borne(s,0,H);
+ return {x:(petit?L*.46:L*.68)+g*(petit?.12:.3),y:(petit?H*.53:H*.42)+g*.55,e};
+}
+function image(){
+ enRoute=false;
+ const t=cible(),k=c?.11:1;
+ if(!c)c={...t};
+ const dx=t.x-c.x,dy=t.y-c.y,d=Math.hypot(dx,dy);
+ c.x+=dx*k;c.y+=dy*k;c.e+=(t.e-c.e)*k;x+=(souris-x)*(calme.matches?0:.07);
+ if(d<1){c.x=t.x;c.y=t.y;c.e=t.e}
+ oiseau.classList.toggle("pose",!!t.toit&&d<5);oiseau.classList.toggle("bat",d>60&&!calme.matches);
+ const sens=dx<-30&&t.toit?-1:1;
+ oiseau.style.transform=`translate(${c.x}px,${c.y}px) scale(${c.e*sens},${c.e})`;
+ const s=calme.matches?0:borne(scrollY,0,innerHeight*1.2);
+ for(const q of plans)q.style.transform=`translate3d(${(-x*(q.dataset.m||0)).toFixed(2)}px,${(s*q.dataset.v).toFixed(1)}px,0)`;
+ if(d>=1||Math.abs(souris-x)>.004&&!calme.matches)demander();
+}
+function demander(){if(!enRoute){enRoute=true;requestAnimationFrame(image)}}
+addEventListener("scroll",demander,{passive:true});
+addEventListener("resize",()=>{c=null;demander()});
+calme.addEventListener("change",()=>{c=null;demander()});
+if(matchMedia("(hover:hover)").matches)addEventListener("pointermove",e=>{souris=e.clientX/innerWidth*2-1;demander()},{passive:true});
+for(const t of toits){const l=t.parentNode;for(const ev of["pointerenter","focus"])l.addEventListener(ev,()=>{choisi=t;demander()})}
+image();
+</script>
+</body>
+</html>
