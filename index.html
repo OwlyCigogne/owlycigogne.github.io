@@ -47,7 +47,7 @@ main{position:relative;overflow:hidden;margin-top:-2px;background:var(--nuit)}
 .village{position:relative;max-width:1120px;margin:0 auto;padding:150px 24px 0;min-height:86vh;min-height:86svh;display:flex;flex-direction:column;justify-content:flex-end}
 .rue::before,.rue::after{content:"";position:absolute;grid-column:1/-1;grid-row:1/2;bottom:0;left:50%;width:max(100vw,1300px);aspect-ratio:1600/260;translate:-50%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 260'%3E%3Cpath fill='%233e2d7c' d='M0 120Q200 30 430 90T850 70T1260 60T1600 110V260H0z'/%3E%3Cpath fill='%2349368c' d='M226 200Q223 120 250 120T274 200z'/%3E%3Cpath fill='%2349368c' d='M288 205Q286 149 305 149T322 205z'/%3E%3Cpath fill='%2349368c' d='M540 190Q538 124 560 124T580 190z'/%3E%3Cpath fill='%2349368c' d='M772 190Q769 98 800 98T828 190z'/%3E%3Cpath fill='%2349368c' d='M842 195Q840 135 860 135T878 195z'/%3E%3Cpath fill='%2349368c' d='M1098 185Q1095 111 1120 111T1142 185z'/%3E%3Cpath fill='%2349368c' d='M1312 200Q1310 140 1330 140T1348 200z'/%3E%3Cpath fill='%2349368c' d='M1359 200Q1355 112 1385 112T1411 200z'/%3E%3Cpath fill='%2349368c' d='M0 200Q260 150 560 185T1100 175T1600 195V260H0z'/%3E%3C/svg%3E") 50% 100%/100% 100%;z-index:-2}
 .rue::after{grid-row:3/4;display:none}
-.lune{position:absolute;right:15%;top:104px;width:92px;height:92px;border-radius:50%;background:#ffe9b0;box-shadow:0 0 0 34px #49368c,0 0 0 78px #3e2d7c;will-change:transform}
+.lune{position:absolute;right:15%;top:104px;width:92px;height:92px;border-radius:50%;background:#ffe9b0;box-shadow:0 0 0 34px #49368c,0 0 0 78px #3e2d7c,inset -16px -9px 0 #efcb85;will-change:transform}
 .rue{position:relative;isolation:isolate;grid-template-rows:auto auto auto auto;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));column-gap:10px}
 .rue li{display:grid;grid-row:span 2;grid-template-rows:subgrid;row-gap:0}
 .rue li>*{display:grid;grid-row:span 2;grid-template-rows:subgrid;row-gap:0;color:inherit;text-decoration:none;border-radius:18px}
@@ -67,7 +67,7 @@ a:is(:hover,:focus-visible,.ouvert) .d .saut{animation-delay:.68s}
 @keyframes saut{0%,56%,100%{transform:none}6%{transform:scale(1.07,.92)}30%{transform:translateY(-22px) scale(.97,1.04)}50%{transform:scale(1.06,.94)}}
 .bas{position:relative;text-align:center;padding:24px 4px 64px}
 .bas::before{content:"";position:absolute;top:-2px;bottom:0;left:-100vw;width:300vw;border-top:5px solid var(--line);background:#281b59;z-index:-1}
-.nom{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:6px 20px;border:4px solid var(--line);border-radius:16px;background:var(--jaune);box-shadow:inset 0 -5px 0 #d98a12;color:var(--line);font:400 24px/1.1 "Lilita One",Rubik,sans-serif}
+.nom{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:6px 20px;border:4px solid var(--line);border-radius:26px;background:var(--jaune);box-shadow:inset 0 -5px 0 #d98a12;color:var(--line);font:400 24px/1.1 "Lilita One",Rubik,sans-serif}
 .nom svg{width:18px;flex:none;transition:transform .25s}
 a:hover .nom svg,a:focus-visible .nom svg{transform:translateX(4px)}
 .bientot .nom{min-height:0;padding:6px 8px 0;background:none;border-color:transparent;box-shadow:none;color:#cdbff5}
@@ -91,7 +91,7 @@ footer{background:#281b59;text-align:center;padding:0 20px 34px;font-size:15px;c
  .loin,.moyen{height:34%}
  .village{padding:140px 16px 0}
  .rue{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}
- .lune{width:58px;height:58px;right:12%;top:66px;box-shadow:0 0 0 22px #49368c,0 0 0 50px #3e2d7c}
+ .lune{width:58px;height:58px;right:12%;top:66px;box-shadow:0 0 0 22px #49368c,0 0 0 50px #3e2d7c,inset -10px -6px 0 #efcb85}
  .tot{top:-50px;font-size:15px}
  .toit{max-width:150px}
  .nom{font-size:20px;gap:6px}a .nom{padding:6px 13px}
@@ -105,7 +105,7 @@ footer{background:#281b59;text-align:center;padding:0 20px 34px;font-size:15px;c
 <header class="ciel">
  <div class="soleil" data-v=".42" data-m="10"></div>
  <svg class="plan loin" data-v=".3" data-m="16" viewBox="0 0 1600 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#a8487f" d="M0 210Q220 90 470 180T900 150T1290 120T1600 190V700H0z"/></svg>
- <svg class="plan moyen" data-v=".15" data-m="28" viewBox="0 0 1600 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#6a3688" d="M0 290Q260 200 560 262T1080 250T1600 240V700H0zM668 290V140H656V108H680V122H700V108H720V122H740V108H764V140H752V290zM908 290V216H888L912 182H920V156H904L924 126H956L976 156H960V182H968L992 216H972V290zM300 290V170L334 110 368 170V290zM1260 290V190H1244L1276 140H1330L1362 190H1346V290z"/><path class="lampes" d="M702 196a8 8 0 0 1 16 0v18h-16zM934 236h12v16h-12zM327 198a7 7 0 0 1 14 0v16h-14zM1296 212h14v16h-14z"/></svg>
+ <svg class="plan moyen" data-v=".15" data-m="28" viewBox="0 0 1600 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#6a3688" d="M0 290Q260 200 560 262T1080 250T1600 240V700H0z"/><g id="au-loin"></g></svg>
  <div class="titre" data-v=".3"><h1 aria-label="Cigogne"><span id="logo" aria-hidden="true"></span></h1><p lang="en">Special delivery</p></div>
  <svg class="plan pres" viewBox="0 0 1600 160" preserveAspectRatio="none" aria-hidden="true"><path fill="#33246b" d="M0 70Q380 0 800 50T1600 30V160H0z"/></svg>
  <a class="descendre" href="#applications"><span class="cache">Voir les applications</span><svg viewBox="0 0 30 18" aria-hidden="true"><path d="M3 3L15 15L27 3" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -117,11 +117,12 @@ footer{background:#281b59;text-align:center;padding:0 20px 34px;font-size:15px;c
 </div></main>
 <footer>OwlyCigogne</footer>
 <div class="vol-libre" aria-hidden="true"><div id="cigogne"></div></div>
-<script src="applications.js?v=4"></script>
-<script src="dessins.js?v=4"></script>
+<script src="applications.js?v=5"></script>
+<script src="dessins.js?v=5"></script>
 <script>
 const $=s=>document.querySelector(s),calme=matchMedia("(prefers-reduced-motion:reduce)");
 $("#logo").innerHTML=logo();
+$("#au-loin").innerHTML=AU_LOIN;
 $("#cigogne").innerHTML=`<svg class="vol" viewBox="0 0 100 100"><g class="corps"><g class="sac">${BALUCHON}</g>${VOL}</g></svg><svg class="debout" viewBox="0 0 100 100"><g class="sac">${BALUCHON}</g>${DEBOUT}</svg>`;
 const fleche=`<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9H15M9 3L15 9L9 15" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 for(const app of APPLICATIONS){

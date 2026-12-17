@@ -10,7 +10,7 @@ const oeil=(x,y)=>`<ellipse class="oeil" cx="${x}" cy="${y}" rx="5" ry="5" fill=
 const DEBOUT=pattes("M-14 -92V0M10 -92V0")+p("M50 -250L136 -226L52 -226z",R)
  +p("M12 -238Q12 -262 34 -262T57 -238Q57 -226 49 -208Q44 -184 50 -160Q62 -134 48 -112Q32 -86 -6 -86Q-58 -88 -100 -126Q-50 -130 -18 -154Q8 -172 13 -204z",W)
  +a("M-100 -126Q-50 -130 -24 -149Q8 -144 12 -124Q-16 -102 -62 -104Q-84 -113 -100 -126z",N)+oeil(39,-240);
-const BALUCHON=p("M196 -22V36")+p("M196 38Q170 12 162 26Q166 46 196 42zM196 38Q222 12 230 26Q226 46 196 42z","#5fd0ff")+p("M196 38Q224 50 234 78Q238 110 196 111Q154 110 158 78Q168 50 196 38z","#5fd0ff")+p("M188 52Q178 62 176 74M204 52Q214 62 216 74");
+const BALUCHON=p("M196 -22V36")+p("M196 38Q170 12 162 26Q166 46 196 42zM196 38Q222 12 230 26Q226 46 196 42z","#5fd0ff")+p("M196 38Q224 50 234 78Q238 110 196 111Q154 110 158 78Q168 50 196 38z","#5fd0ff")+a("M204 46Q221 56 229 79Q232 106 200 108Q222 84 204 46z","#2f95cc")+p("M188 52Q178 62 176 74");
 const VOL=`<g class="patte">${pattes("M-60 12L-136 26")}</g><g class="patte">${pattes("M-60 12L-136 26")}</g>`+p("M126 -42L206 -22L128 -18z",R)
  +p("M-84 -2Q-30 -34 24 -30Q60 -30 84 -44Q92 -58 108 -58Q132 -58 132 -32Q130 -10 104 -10Q84 -8 62 10Q34 32 -6 30Q-46 28 -84 -2z",W)
  +`<g class="aile">`+p("M34 -14Q20 -84 -50 -134Q-74 -60 -22 -8Q6 8 34 -14z",W)+a("M-50 -134Q-74 -60 -22 -8Q-22 -70 -2 -92Q-22 -116 -50 -134z",N)+`</g>`+oeil(112,-37);
@@ -93,10 +93,19 @@ function maison(app){
  return `<svg class="toit" viewBox="-115 ${-h} 230 ${h}" aria-hidden="true">`+(app.adresse?dessin(app.couleur):p(silhouette.replace(/z?$/,"z"),"#5a469f"))+`</svg>`;
 }
 
-/* Le logo */
-function logo(){
- const L=[["C",30,"#ff6b4a",-7],["i",71,"#ffb92e",5],["g",113,"#7be36a",-4],["o",168,"#5fd0ff",6],["g",223,"#c98bff",-5],["n",278,"#ff8fc0",4],["e",332,"#ffd84a",-6]];
- const t=(dy,x)=>L.map(([c,X,f,r],i)=>`<text transform="translate(${X} ${(i%2?5:0)+dy}) rotate(${r})" ${x||`fill="${f}"`}>${c}</text>`).join("");
+/* Le logo : le point du « i » est la tête de la cigogne. Trois jeux de couleurs. */
+const LOGOS={
+ couleurs:["#ff6b4a",W,"#7be36a","#5fd0ff","#c98bff","#ff8fc0","#ffd84a"],
+ plumage:[W,W,W,W,W,W,W],
+ couchant:[R,W,J,"#ff8f6b","#5fd0ff",R,J],
+};
+function logo(nom="couleurs"){
+ const L=[["C",30,-7],["\u0131",72,5],["g",116,-4],["o",171,6],["g",226,-5],["n",281,4],["e",335,-6]],C=LOGOS[nom];
+ const tete=(f,bec)=>`<path d="M14 -87L60 -70L14 -66z" ${bec}/><circle cy="-76" r="17" ${f}/>`;
+ const t=(dy,x)=>L.map(([c,X,r],i)=>`<g transform="translate(${X} ${(i%2?5:0)+dy}) rotate(${r})"><text ${x||`fill="${C[i]}"`}>${c}</text>${i==1?tete(x||`fill="${W}"`,x||`fill="${R}"`)+(x?"":`<circle cx="5" cy="-78" r="4" fill="${N}"/>`):""}</g>`).join("");
  const o=`fill="${N}" stroke="${N}" stroke-width="20" stroke-linejoin="round"`;
- return `<svg viewBox="-14 -92 390 136" aria-hidden="true" font-family="Lilita One" font-size="100" text-anchor="middle">${t(8,o)}${t(0,o)}${t(0)}</svg>`;
+ return `<svg viewBox="-14 -104 394 148" aria-hidden="true" font-family="Lilita One" font-size="100" text-anchor="middle">${t(8,o)}${t(0,o)}${t(0)}</svg>`;
 }
+/* Les maisons au loin, dans le ciel du haut : mêmes formes que le village, en ombres */
+const ombre=(nom,x,y,t)=>`<g transform="translate(${x} ${y}) scale(${t})"><path d="${MAISONS[nom][2]}" fill="#6a3688"/>`+(nom=="pagode"?a(TOITS.haut+TOITS.bas,"#5b2c7a"):nom=="hanok"?a(TOITS.hanok,"#5b2c7a"):a("M-90 0Q-67 -70 -68 -150Q-70 -200 -88 -222V-264H-54V-242H-44Q-30 -110 -56 0z","#5b2c7a"))+`<path d="M-11 ${nom=="chateau"?-120:-34}v-22a11 11 0 0 1 22 0v22z" fill="${J}"/></g>`;
+const AU_LOIN=ombre("hanok",330,262,.62)+ombre("chateau",716,292,.68)+ombre("pagode",946,290,.56)+ombre("hanok",1300,262,.74);
