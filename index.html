@@ -82,10 +82,7 @@ footer{background:#281b59;text-align:center;padding:0 20px 34px;font-size:15px;c
 .vol-libre{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3}
 #cigogne{position:absolute;left:0;top:0;width:0;height:0;z-index:3;pointer-events:none;will-change:transform}
 #cigogne svg{position:absolute;left:0;top:0;width:100px;height:100px;overflow:visible}
-#cigogne.pose .vol,#cigogne:not(.pose) .debout{display:none}
-.aile{transform-origin:0 -10px}
-.bat .aile{animation:bat .34s ease-in-out infinite alternate}
-@keyframes bat{to{transform:scaleY(-.55)}}
+#cigogne .debout,#cigogne.pose .vol{display:none}#cigogne.pose .debout{display:block}
 
 @media(max-width:760px){
  .titre{left:50%;top:9%;width:min(78vw,360px);margin-left:calc(min(78vw,360px)/-2);text-align:center}
@@ -120,12 +117,12 @@ footer{background:#281b59;text-align:center;padding:0 20px 34px;font-size:15px;c
 </div></main>
 <footer>OwlyCigogne</footer>
 <div class="vol-libre" aria-hidden="true"><div id="cigogne"></div></div>
-<script src="applications.js?v=2"></script>
-<script src="dessins.js?v=2"></script>
+<script src="applications.js?v=3"></script>
+<script src="dessins.js?v=3"></script>
 <script>
 const $=s=>document.querySelector(s),calme=matchMedia("(prefers-reduced-motion:reduce)");
 $("#logo").innerHTML=logo();
-$("#cigogne").innerHTML=`<svg class="vol" viewBox="0 0 100 100">${BALUCHON}${VOL}</svg><svg class="debout" viewBox="0 0 100 100">${DEBOUT}</svg>`;
+$("#cigogne").innerHTML=`<svg class="vol" viewBox="0 0 100 100"><g class="corps"><g class="sac">${BALUCHON}</g>${VOL}</g></svg><svg class="debout" viewBox="0 0 100 100"><g class="sac">${BALUCHON}</g>${DEBOUT}</svg>`;
 const fleche=`<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9H15M9 3L15 9L9 15" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 for(const app of APPLICATIONS){
  const li=document.createElement("li"),b=document.createElement(app.adresse?"a":"div");
@@ -135,46 +132,126 @@ for(const app of APPLICATIONS){
  li.append(b);$("#rue").append(li);
 }
 
-/* La parallaxe et la cigogne : tout glisse doucement vers sa cible, puis la boucle s'arrête. */
-const plans=[...document.querySelectorAll("[data-v],[data-r]")],oiseau=$("#cigogne"),toits=[...document.querySelectorAll("a .toit")];
-let choisi=null,souris=0,x=0,m=0,c=null,enRoute=false;
-const borne=(v,a,b)=>Math.min(b,Math.max(a,v));
-function cible(){
- const L=document.documentElement.clientWidth,H=$(".ciel").offsetHeight,s=scrollY,petit=L<=760,village=$(".village").getBoundingClientRect().top;
- if(!calme.matches&&toits.length&&village<innerHeight*.45){
-  const t=choisi||toits[0],r=t.getBoundingClientRect();
-  return {x:r.left+r.width/2,y:r.bottom+s-parseFloat(getComputedStyle(t).height),e:petit?.4:.5,toit:true};
- }
- const e=petit?Math.min(.78,L/480):borne(L/1280,.75,1.35),g=calme.matches?0:borne(s,0,H);
- return {x:(petit?L*.46:L*.68)+g*(petit?.12:.3),y:(petit?H*.53:H*.42)+g*.55,e};
+/* La parallaxe */
+const plans=[...document.querySelectorAll("[data-v],[data-r]")],toits=[...document.querySelectorAll("a .toit")];
+let choisi=null,souris=0,decal=0,enRoute=false,avant=0;
+const borne=(v,a,b)=>Math.min(b,Math.max(a,v)),doux=v=>(v=borne(v,0,1),v*v*(3-2*v)),vers=(dt,v)=>1-Math.exp(-dt*v);
+function decor(dt){
+ decal+=(souris-decal)*vers(dt,4.5);
+ const fixe=calme.matches,s=fixe?0:borne(scrollY,0,innerHeight*1.2),haut=fixe?0:borne($("#applications").getBoundingClientRect().top,0,innerHeight);
+ for(const q of plans)q.style.transform=`translate3d(${(fixe?0:-decal*(q.dataset.m||0)).toFixed(2)}px,${(q.dataset.r?haut*q.dataset.r:s*q.dataset.v).toFixed(1)}px,0)`;
 }
-function image(){
+
+/* La cigogne. Trois états : « ciel » (elle plane), « trajet » (elle vole vers sa cible), « pose » (debout sur un toit). */
+const oiseau=$("#cigogne"),tout=q=>[...oiseau.querySelectorAll(q)],corps=tout(".corps")[0],aile=tout(".aile")[0],pattesVol=tout(".patte"),yeux=tout(".oeil"),[sacVol,sacPose]=tout(".sac");
+const o={etat:"",but:null,x:0,y:0,e:1,vx:0,vy:0,sens:1,tourne:1,angle:0,phase:0,force:0,pli:0,vpli:0,sac:0,vsac:0,temps:0,coup:3,clin:2.5,trajet:null};
+function cible(){
+ const L=document.documentElement.clientWidth,H=$(".ciel").offsetHeight,s=scrollY,petit=L<=760;
+ if(!calme.matches&&toits.length&&$(".village").getBoundingClientRect().top<innerHeight*.45){
+  const t=choisi||toits[0],r=t.getBoundingClientRect();
+  return {x:r.left+r.width/2,y:r.top+s+2,e:petit?.4:.5,but:t};
+ }
+ const g=calme.matches?0:borne(s,0,H);
+ return {x:(petit?L*.46:L*.68)+g*(petit?.12:.3),y:(petit?H*.53:H*.42)+g*.55,e:petit?Math.min(.78,L/480):borne(L/1280,.75,1.35),but:"ciel"};
+}
+/* Debout, les coordonnées sont celles des pattes ; en vol, celles du milieu du corps. */
+const HAUT=125;
+function partir(t){
+ const pose=o.etat=="pose",lance=o.etat=="trajet";
+ if(pose)o.y-=HAUT*o.e;
+ const d=Math.hypot(t.x-o.x,t.y-(t.but=="ciel"?0:HAUT*t.e)-o.y);
+ o.trajet={x:o.x,y:o.y,e:o.e,vx:o.vx,vy:o.vy,elan:pose?.16:0,pose,lance,t:0,duree:borne(.75+d*.0009,.9,1.9),d};
+ o.etat="trajet";o.but=t.but;
+}
+function voler(t,dt){
+ const j=o.trajet;j.t+=dt;
+ if(j.t<j.elan)return {elan:true};
+ const q=borne((j.t-j.elan)/j.duree,0,1),toit=t.but!="ciel",X=t.x,Y=t.y-(toit?HAUT*t.e:0),dx=X-j.x;
+ const u=j.lance?1-(1-q)**2.4:q<.5?2.6*q**2.378:1-(2*(1-q))**2.4/2,m=1-u,monte=borne(j.d*.28,30,130);
+ const ax=j.lance?j.x+j.vx*j.duree/7.2:j.x+dx*.22,ay=j.lance?j.y+j.vy*j.duree/7.2:j.y-(j.pose?monte:0);
+ const bx=X-borne(dx*.3,-120,120),by=Y-(toit?monte*.8:-12);
+ o.x=m**3*j.x+3*m*m*u*ax+3*m*u*u*bx+u**3*X;
+ o.y=m**3*j.y+3*m*m*u*ay+3*m*u*u*by+u**3*Y;
+ o.e=j.e+(t.e-j.e)*doux(u);
+ return {q,fini:q>=1,atterrit:toit?doux((q-.66)/.34):0,decolle:j.pose?1-doux(q/.26):0,dx};
+}
+function cigogne(dt){
+ const t=cible();
+ if(calme.matches){Object.assign(o,{x:t.x,y:t.y,e:t.e,but:t.but,etat:"ciel"});oiseau.classList.remove("pose");return dessiner(0,0,0,1)}
+ if(!o.etat){o.e=t.e;o.x=-240*t.e;o.y=t.y+(t.but=="ciel"?70:-160);o.etat="ciel";o.vx=300;partir(t);o.trajet.duree=1.9}
+ if(t.but!==o.but)partir(t);
+ o.temps+=dt;
+ const x0=o.x,y0=o.y,posee=o.etat=="pose";
+ let k=0,voulu=0,rythme=1.7,v={};
+ if(o.etat=="trajet"){
+  v=voler(t,dt);
+  if(!v.elan){
+   k=Math.max(v.atterrit,v.decolle);voulu=Math.max(.45,1-doux(v.q/.45),v.atterrit)*(t.but=="ciel"?1-doux((v.q-.7)/.3):1);rythme=2+.8*k;
+   if(Math.abs(v.dx)>24&&v.q<.8)o.sens=v.dx<0?-1:1;
+   if(t.but=="ciel"&&v.q>.55)o.sens=1;
+   if(v.fini){if(t.but=="ciel"){o.etat="ciel";o.coup=o.temps+3}else{o.etat="pose";o.vpli=-1.5;o.x=t.x;o.y=t.y}}
+  }
+ }else if(o.etat=="ciel"){
+  const f=vers(dt,6.5);o.x+=(t.x-o.x)*f;o.y+=(t.y-o.y)*f;o.e+=(t.e-o.e)*f;o.sens=1;
+  if(o.temps>o.coup+1.15)o.coup=o.temps+3.5+Math.random()*3;
+  voulu=Math.max(o.temps>o.coup?.8:0,doux((Math.hypot(o.vx,o.vy)-120)/500)*.7);
+ }else{o.x=t.x;o.y=t.y;o.e=t.e}
+
+ /* Vitesse, inclinaison, ailes */
+ const change=posee!=(o.etat=="pose"),nvx=change?0:(o.x-x0)/dt,nvy=change?0:(o.y-y0)/dt,lisse=vers(dt,14),ancien=o.vx;
+ o.vx+=(nvx-o.vx)*lisse;o.vy+=(nvy-o.vy)*lisse;
+ o.force+=(voulu-o.force)*vers(dt,9);
+ if(o.force>.02)o.phase+=dt*rythme*2*Math.PI;else o.phase=0;
+ const penche=borne(Math.atan2(o.vy,Math.abs(o.vx)+160)*.4,-.26,.26);
+ o.angle+=((o.etat=="ciel"?penche*.6+Math.sin(o.temps*1.1)*.025:penche)-o.angle)*vers(dt,8);
+ o.tourne+=(o.sens-o.tourne)*vers(dt,13);
+
+ /* Le baluchon : un pendule, entraîné par les accélérations */
+ const a=borne((o.vx-ancien)/dt,-2400,2400);
+ for(let i=0;i<2;i++){const h=dt/2;o.vsac+=(-46*o.sac-3.2*o.vsac+.0055*a/o.e+(o.etat=="ciel"?Math.sin(o.temps*1.7)*1.6:0))*h;o.sac=borne(o.sac+o.vsac*h,-.75,.75)}
+ /* Les pattes plient à l'élan et à l'atterrissage */
+ const repos=v.elan?-.13:0;
+ for(let i=0;i<2;i++){const h=dt/2;o.vpli+=(-420*(o.pli-repos)-24*o.vpli)*h;o.pli+=o.vpli*h}
+ if(o.temps>o.clin+.16)o.clin=o.temps+2+Math.random()*4;
+ oiseau.classList.toggle("pose",o.etat=="pose"||!!v.elan);
+ dessiner(k,o.angle*(1-k)-.68*k,o.sac,o.temps>o.clin?.12:1,v.elan);
+}
+function dessiner(k,angle,sac,oeilOuvert,elan){
+ const debout=o.etat=="pose"||elan,deg=180/Math.PI,ph=o.phase+.35*Math.sin(o.phase);
+ const f=1-o.force*(.78-.78*Math.cos(ph))-(debout?0:.05*(1-o.force)*(1+Math.sin(o.temps*1.3))/2);
+ const flotte=debout?0:o.force*Math.sin(ph)*5*o.e+(o.etat=="ciel"&&!calme.matches?Math.sin(o.temps*1.1)*5*o.e:0);
+ const souffle=o.etat=="pose"?Math.sin(o.temps*2)*.006:0,py=debout?o.pli+souffle:0,face=Math.abs(o.tourne)<.12?.12*(o.sens):o.tourne;
+ oiseau.style.transform=`translate(${o.x.toFixed(2)}px,${(o.y+flotte+(elan?HAUT*o.e:0)).toFixed(2)}px) scale(${(o.e*face*(1-py*.55)).toFixed(4)},${(o.e*(1+py)).toFixed(4)})`;
+ const local=(sac*o.sens*deg).toFixed(2);
+ if(debout)sacPose.setAttribute("transform",`translate(-60 -204) rotate(${local} 196 -22)`);
+ else{
+  corps.setAttribute("transform",`rotate(${(angle*deg).toFixed(2)})`);
+  sacVol.setAttribute("transform",`rotate(${(local-angle*deg).toFixed(2)} 196 -22)`);
+  aile.setAttribute("transform",`translate(6 -10) skewX(${(-9*o.force*Math.sin(ph)).toFixed(2)}) scale(1 ${f.toFixed(3)}) translate(-6 10)`);
+  pattesVol.forEach((p,i)=>p.setAttribute("transform",`translate(${((i?58:36)*k).toFixed(1)} ${(12*k).toFixed(1)}) rotate(${(-40*k).toFixed(1)} -60 12)`));
+ }
+ for(const y of yeux)y.setAttribute("ry",5*oeilOuvert);
+}
+
+/* La boucle ne tourne que si la cigogne est visible. */
+function image(h){
  enRoute=false;
- const t=cible(),k=c?.11:1;
- if(!c)c={...t};
- const dx=t.x-c.x,dy=t.y-c.y,d=Math.hypot(dx,dy);
- c.x+=dx*k;c.y+=dy*k;c.e+=(t.e-c.e)*k;x+=(souris-x)*(calme.matches?0:.07);
- if(d<1){c.x=t.x;c.y=t.y;c.e=t.e}
- oiseau.classList.toggle("pose",!!t.toit&&d<5);oiseau.classList.toggle("bat",d>60&&!calme.matches);
- const sens=dx<-30&&t.toit?-1:1;
- oiseau.style.transform=`translate(${c.x}px,${c.y}px) scale(${c.e*sens},${c.e})`;
- const s=calme.matches?0:borne(scrollY,0,innerHeight*1.2);
- const haut=calme.matches?0:borne($("#applications").getBoundingClientRect().top,0,innerHeight);
- for(const q of plans)q.style.transform=`translate3d(${(-x*(q.dataset.m||0)).toFixed(2)}px,${(q.dataset.r?haut*q.dataset.r:s*q.dataset.v).toFixed(1)}px,0)`;
- if(d>=1||Math.abs(souris-x)>.004&&!calme.matches)demander();
+ const dt=borne((h-avant)/1000||.016,.001,.04);avant=h;
+ decor(dt);cigogne(dt);
+ const y=o.y-scrollY;
+ if(!calme.matches&&(o.etat=="trajet"||y>-250&&y<innerHeight+250||Math.abs(souris-decal)>.004))demander();
 }
 function demander(){if(!enRoute){enRoute=true;requestAnimationFrame(image)}}
-addEventListener("scroll",demander,{passive:true});
-addEventListener("resize",()=>{c=null;demander()});
-calme.addEventListener("change",()=>{c=null;demander()});
+for(const ev of["scroll","resize"])addEventListener(ev,demander,{passive:true});
+calme.addEventListener("change",demander);
 if(matchMedia("(hover:hover)").matches)addEventListener("pointermove",e=>{souris=e.clientX/innerWidth*2-1;demander()},{passive:true});
-for(const t of toits){const l=t.parentNode;for(const ev of["pointerenter","focus"])l.addEventListener(ev,()=>{choisi=t;demander()})}
+for(const t of toits)for(const ev of["pointerenter","focus"])t.parentNode.addEventListener(ev,()=>{choisi=t;demander()});
 /* Au doigt, pas de survol : la porte s'ouvre quand la maison est bien à l'écran. */
 if(matchMedia("(hover:none)").matches){
  const vue=new IntersectionObserver(l=>{for(const e of l)e.target.parentNode.classList.toggle("ouvert",e.isIntersecting)},{threshold:1,rootMargin:"0px 0px -12% 0px"});
  for(const t of toits)vue.observe(t);
 }
-image();
+demander();
 </script>
 </body>
 </html>

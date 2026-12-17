@@ -4,14 +4,14 @@ const K=`stroke="${N}" stroke-width="5" stroke-linejoin="round" stroke-linecap="
 const p=(d,f)=>`<path d="${d}" fill="${f||"none"}" ${K}/>`;
 const a=(d,f)=>`<path d="${d}" fill="${f}"/>`;
 const pattes=d=>`<path d="${d}" fill="none" stroke="${R}" stroke-width="7" stroke-linecap="round"/>`;
-const oeil=(x,y)=>`<circle cx="${x}" cy="${y}" r="5" fill="${N}"/>`;
+const oeil=(x,y)=>`<ellipse class="oeil" cx="${x}" cy="${y}" rx="5" ry="5" fill="${N}"/>`;
 
 /* La cigogne. Debout : pattes en 0,0. En vol : milieu du corps en 0,0. */
 const DEBOUT=pattes("M-14 -92V0M10 -92V0")+p("M50 -250L136 -226L52 -226z",R)
  +p("M12 -238Q12 -262 34 -262T57 -238Q57 -226 49 -208Q44 -184 50 -160Q62 -134 48 -112Q32 -86 -6 -86Q-58 -88 -100 -126Q-50 -130 -18 -154Q8 -172 13 -204z",W)
  +a("M-100 -126Q-50 -130 -24 -149Q8 -144 12 -124Q-16 -102 -62 -104Q-84 -113 -100 -126z",N)+oeil(39,-240);
 const BALUCHON=p("M196 -22V36")+p("M196 38Q170 12 162 26Q166 46 196 42zM196 38Q222 12 230 26Q226 46 196 42z","#5fd0ff")+p("M196 38Q224 50 234 78Q238 110 196 111Q154 110 158 78Q168 50 196 38z","#5fd0ff")+p("M188 52Q178 62 176 74M204 52Q214 62 216 74");
-const VOL=pattes("M-60 12L-136 26")+p("M126 -42L206 -22L128 -18z",R)
+const VOL=`<g class="patte">${pattes("M-60 12L-136 26")}</g><g class="patte">${pattes("M-60 12L-136 26")}</g>`+p("M126 -42L206 -22L128 -18z",R)
  +p("M-84 -2Q-30 -34 24 -30Q60 -30 84 -44Q92 -58 108 -58Q132 -58 132 -32Q130 -10 104 -10Q84 -8 62 10Q34 32 -6 30Q-46 28 -84 -2z",W)
  +`<g class="aile">`+p("M34 -14Q20 -84 -50 -134Q-74 -60 -22 -8Q6 8 34 -14z",W)+a("M-50 -134Q-74 -60 -22 -8Q-22 -70 -2 -92Q-22 -116 -50 -134z",N)+`</g>`+oeil(112,-37);
 
