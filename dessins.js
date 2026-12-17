@@ -52,25 +52,45 @@ function porte(nom,c,trou,battant){
 }
 const poignee=`<circle cx="-10" cy="-50" r="5" fill="${J}" stroke="${N}" stroke-width="4"/>`;
 
-const buisson=(x,t=1)=>`<g transform="translate(${x} 0) scale(${t})">${p("M-30 0Q-40 -24 -18 -28Q-8 -50 10 -36Q34 -36 30 0z","#3f9c78")}</g>`;
-const fenetre=(x,y)=>p(`M${x-7} ${y}V${y-18}Q${x} ${y-28} ${x+7} ${y-18}V${y}z`,J);
-const lanterne=x=>p(`M${x} -134V-122`)+`<rect x="${x-9}" y="-122" width="18" height="22" rx="8" fill="${J}" ${K}/>`;
+const buisson=(x,t=1)=>`<g transform="translate(${x} 0) scale(${t})">${p("M-30 0Q-32 -42 0 -42T30 0z","#3f9c78")}</g>`;
+const lanterne=x=>p(`M${x} -140V-124`)+`<rect x="${x-10}" y="-124" width="20" height="24" rx="10" fill="${J}" ${K}/>`;
 /* la lanterne coréenne, rouge et bleue */
 const cheong=x=>p(`M${x} -106V-92`)+p(`M${x-10} -80V-84Q${x-10} -92 ${x} -92T${x+10} -84V-80z`,"#4fb3ff")+p(`M${x-10} -80H${x+10}V-72Q${x+10} -64 ${x} -64T${x-10} -72z`,R);
 /* ce qui est devant la maison passe avant les habitants sortis */
 const sort=(porte,devant)=>porte.replace("@@",devant);
-const fin=d=>`<path d="${d}" fill="none" stroke="${N}" stroke-width="4" stroke-linecap="round" opacity=".3"/>`;
+/* forme : une silhouette courbe, une zone sombre à plat dedans (comme l'aile de la cigogne), puis le contour */
+const forme=(d,c,ombre,c2)=>a(d,c)+a(ombre,c2)+p(d);
+const VANTAIL="#2b2054";
 /* Les maisons : sol en y=0, milieu en x=0. [haut du toit, dessin, silhouette quand elle n'est pas prête] */
+const MURS={
+ chateau:"M-90 0Q-67 -70 -68 -150Q-70 -200 -88 -222V-264H-54V-242H-21V-264H21V-242H54V-264H88V-222Q70 -200 68 -150Q67 -70 90 0z",
+ pagode:"M-76 0Q-64 -60 -66 -140H66Q64 -60 76 0z",
+ hanok:"M-92 0Q-80 -56 -84 -124H84Q80 -56 92 0z",
+};
+const TOITS={
+ bas:"M-118 -154Q-72 -152 -46 -204H46Q72 -152 118 -154Q72 -116 0 -116T-118 -154z",
+ haut:"M-86 -264Q-50 -262 -30 -302H30Q50 -262 86 -264Q52 -234 0 -234T-86 -264z",
+ hanok:"M-122 -142Q-82 -140 -56 -190H56Q82 -140 122 -142Q74 -100 0 -100T-122 -142z",
+};
 const MAISONS={
- chateau:[264,()=>p("M-84 0V-220H-100V-264H-60V-244H-20V-264H20V-244H60V-264H100V-220H84V0z","#6b55c8")+p("M80 -264V-312")+p("M80 -312L116 -300L80 -288z",R)+fin("M-84 -214H84M-70 -60h16M-66 -40h10M56 -90h16M60 -24h14M-72 -120h12")+fenetre(-40,-166)+fenetre(40,-166)+sort(porte("chateau",-44,"M-44 0V-100Q-44 -144 0 -144T44 -100V0z",p("M0 0H-44V-100Q-44 -144 0 -144z","#b5673f")+fin("M-22 -6V-132")+p("M-42 -34H-24M-42 -98H-24")+poignee),buisson(-92,.9)),"M-84 0V-220H-100V-264H-60V-244H-20V-264H20V-244H60V-264H100V-220H84V0"],
- pagode:[280,()=>p("M-70 0V-140H70V0z","#d9493a")+p("M-104 -134L-60 -190H60L104 -134z","#2f8f86")+p("M-46 -190V-236H46V-190z","#d9493a")+p("M-76 -232L-38 -280H38L76 -232z","#2f8f86")+sort(porte("pagode",-44,"M-44 0V-110H44V0z",p("M0 0H-44V-110H0z","#8e2430")+`<g fill="${J}">${[-92,-74,-30,-12].map(y=>`<circle cx="-33" cy="${y}" r="3.5"/><circle cx="-19" cy="${y}" r="3.5"/>`).join("")}</g>`+poignee)+fin("M-78 -146H78M-54 -242H54")+lanterne(-88)+lanterne(88)+fenetre(0,-200),buisson(88,.8)),"M-70 0V-134H-104L-60 -190H-46V-232H-76L-38 -280H38L76 -232H46V-190H60L104 -134H70V0"],
- hanok:[190,c=>p("M-92 0V-112H92V0z",c||W)+p("M-92 -112V0M-60 -112V0M60 -112V0M92 -112V0")+p("M-98 0V-112H-86V0zM86 0V-112H98V0z","#c8452f")+p("M-114 -122Q-82 -132 -62 -184H62Q82 -132 114 -122Q60 -104 0 -104T-114 -122z","#3f6f8f")+p("M-70 -188H70V-176H-70z","#5b8fae")+fin("M-34 -170Q-40 -138 -52 -116M0 -170V-112M34 -170Q40 -138 52 -116")+sort(porte("hanok",-44,"M-44 0V-92H44V0z",p("M0 0H-44V-92H0z","#b5673f")+`<path d="M-37 -30V-84H-7V-30z" fill="${W}" stroke="${N}" stroke-width="4"/><path d="M-27 -30V-84M-17 -30V-84M-37 -66H-7M-37 -48H-7" stroke="${N}" stroke-width="3"/>`)+cheong(-75)+cheong(75),""),"M-92 0V-112L-114 -122Q-82 -132 -62 -184H62Q82 -132 114 -122L92 -112V0"],
+ chateau:[264,()=>p("M72 -264V-316")+p("M72 -318L124 -302L73 -290z",R)
+  +forme(MURS.chateau,"#7a62da","M-90 0Q-67 -70 -68 -150Q-70 -200 -88 -222V-264H-54V-242H-44Q-30 -110 -56 0z","#4a379a")
+  +p("M-9 -172V-188Q-9 -200 0 -200T9 -188V-172z",J)
+  +sort(porte("chateau",-44,"M-44 0V-100Q-44 -144 0 -144T44 -100V0z",p("M0 0H-44V-100Q-44 -144 0 -144z",VANTAIL)+poignee),buisson(-96,.8)),MURS.chateau],
+ pagode:[302,()=>p("M-40 -190V-244H40V-190z","#e2503f")+`<circle cy="-219" r="8" fill="${J}" ${K}/>`
+  +forme(TOITS.haut,"#36a598","M-86 -264Q-52 -234 0 -234T86 -264Q48 -250 0 -250T-86 -264z","#1d5f62")
+  +forme(MURS.pagode,"#e2503f","M-76 0Q-64 -60 -66 -140H-44V0z","#9c2a33")
+  +sort(porte("pagode",-44,"M-44 0V-104H44V0z",p("M0 0H-44V-104H0z",VANTAIL)+poignee)+lanterne(-92)+lanterne(92)
+  +forme(TOITS.bas,"#36a598","M-118 -154Q-72 -116 0 -116T118 -154Q66 -135 0 -135T-118 -154z","#1d5f62"),buisson(94,.7)),"M-76 0Q-64 -60 -66 -126Q-96 -134 -118 -154Q-72 -152 -46 -204H-40V-240Q-66 -246 -86 -264Q-50 -262 -30 -302H30Q50 -262 86 -264Q66 -246 40 -240V-204H46Q72 -152 118 -154Q96 -134 66 -126Q64 -60 76 0z"],
+ hanok:[190,c=>forme(MURS.hanok,c||W,"M-92 0Q-80 -56 -84 -124H-44V0z","#dccaa8")
+  +sort(porte("hanok",-44,"M-44 0V-88H44V0z",p("M0 0H-44V-88H0z",VANTAIL)+`<path d="M-34 -32V-76H-10V-32zM-22 -32V-76M-34 -54H-10" fill="none" stroke="${W}" stroke-width="4" stroke-linejoin="round"/>`)
+  +cheong(-68)+cheong(68)+forme(TOITS.hanok,"#4b86ad","M-122 -142Q-74 -100 0 -100T122 -142Q68 -120 0 -120T-122 -142z","#2a4c6b"),""),"M-92 0Q-80 -56 -83 -116Q-104 -126 -122 -142Q-82 -140 -56 -190H56Q82 -140 122 -142Q104 -126 83 -116Q80 -56 92 0z"],
  cube:[116,c=>`<rect x="-54" y="-116" width="108" height="116" rx="20" fill="${c||"#ff8fc0"}" ${K}/><rect x="-34" y="-96" width="68" height="50" rx="8" fill="${N}"/>`,"M-54 0V-96Q-54 -116 -34 -116H34Q54 -116 54 -96V0"],
- maison:[200,c=>p("M-76 0V-112H76V0z",W)+p("M-104 -106L-50 -200H50L104 -106z",c||R)+p("M-24 0V-76H24V0z",J),"M-76 0V-106H-104L-50 -200H50L104 -106H76V0"],
+ maison:[200,c=>forme("M-80 0Q-68 -56 -72 -120H72Q68 -56 80 0z",W,"M-80 0Q-68 -56 -72 -120H-36V0z","#dccaa8")+p("M-24 0V-50Q-24 -74 0 -74T24 -50V0z",J)+p("M-108 -110Q-66 -124 -44 -200H44Q66 -124 108 -110Q60 -98 0 -98T-108 -110z",c||R),"M-80 0Q-68 -56 -72 -104L-108 -110Q-66 -124 -44 -200H44Q66 -124 108 -110L72 -104Q68 -56 80 0z"],
 };
 function maison(app){
  const [h,dessin,silhouette]=MAISONS[app.maison]||MAISONS.maison;
- return `<svg class="toit" viewBox="-115 ${-h} 230 ${h}" aria-hidden="true">`+(app.adresse?dessin(app.couleur):p(silhouette+"z","#5a469f"))+`</svg>`;
+ return `<svg class="toit" viewBox="-115 ${-h} 230 ${h}" aria-hidden="true">`+(app.adresse?dessin(app.couleur):p(silhouette.replace(/z?$/,"z"),"#5a469f"))+`</svg>`;
 }
 
 /* Le logo */
